@@ -1,0 +1,479 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=0">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Tracker">
+  <title>Zeyad's Tracker</title>
+  <style>
+    body { margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    * { box-sizing: border-box; }
+  </style>
+  <!-- Load React. -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <!-- Load Babel -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+</head>
+<body>
+  <div id="root"></div>
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    const PG = [
+      { name: "Push", b: "push", sub: "Chest · Triceps · Side Delts", ex: [
+        { n: "DB Incline Press", t: "4 sets · 5–7 reps · 3 min rest", s: 4, tag: 1 },
+        { n: "Butterfly Machine", t: "3 sets · 8–10 reps · 2 min rest", s: 3, tag: 1 },
+        { n: "Cable Chest Press (flat)", t: "3 sets · 10–12 reps · 2 min rest", s: 3, tag: 1 },
+        { n: "Rope Push Down", t: "3 sets · 8–10 reps · 2 min rest", s: 3 },
+        { n: "DB Lateral Raise", t: "3 sets · 12–15 reps · 90 sec rest", s: 3 },
+        { n: "Abs Machine", t: "3 sets · 10–12 reps · 90 sec rest", s: 3 },
+      ]},
+      { name: "Pull", b: "pull", sub: "Back · Biceps · Rear Delts · Traps", ex: [
+        { n: "Lat Pulldown (close grip)", t: "3 sets · 5–7 reps · 3 min rest", s: 3 },
+        { n: "Cable Low Row", t: "3 sets · 8–10 reps · 2.5 min rest", s: 3 },
+        { n: "Lat Prayer Seated", t: "3 sets · 8–10 reps · 2 min rest", s: 3 },
+        { n: "Cable Behind Curl", t: "3 sets · 10–12 reps · 2 min rest", s: 3 },
+        { n: "Single Rear Delt Fly", t: "3 sets · 12–15 reps · 90 sec", s: 3 },
+        { n: "Smith Machine Shrugs", t: "4 sets · 12–15 reps · 90 sec", s: 4 },
+      ]},
+      { name: "Legs A", b: "legs", sub: "Quad focus · Hamstrings · Calves · Forearms", ex: [
+        { n: "Leg Extension", t: "4 sets · 10–12 reps · 90 sec", s: 4 },
+        { n: "Leg Press (mid feet)", t: "4 sets · 8–12 reps · 2 min", s: 4 },
+        { n: "Leg Standing Curl", t: "4 sets · 12–15 reps · 90 sec", s: 4 },
+        { n: "DB RDL", t: "3 sets · 10–12 reps · 2 min", s: 3 },
+        { n: "Smith Machine Calf Raise", t: "4 sets · 12–15 reps · 90 sec", s: 4 },
+        { n: "Cable Wrist Curl", t: "3 sets · 12–15 reps · 60 sec", s: 3 },
+      ]},
+      { name: "Chest & Back", b: "cb", sub: "Chest 2nd hit · Back 2nd hit · Core", ex: [
+        { n: "Smith Machine Incline Press", t: "4 sets · 6–8 reps · 3 min", s: 4, tag: 1 },
+        { n: "Cable Low-to-High Fly", t: "3 sets · 10–12 reps · 2 min", s: 3, tag: 1 },
+        { n: "Wide Grip Lat Pulldown", t: "3 sets · 8–10 reps · 2 min", s: 3 },
+        { n: "Wide Cable Row", t: "3 sets · 10–12 reps · 2 min", s: 3 },
+        { n: "Leg Raises (lying)", t: "3 sets · 12–15 reps · 90 sec", s: 3 },
+      ]},
+      { name: "Arms & Shoulders", b: "arms", sub: "Biceps · Triceps · All 3 delt heads", ex: [
+        { n: "Machine Shoulder Press", t: "3 sets · 8–12 reps · 2.5 min", s: 3 },
+        { n: "Lateral Raise Leaning", t: "3 sets · 12–15 reps · 90 sec", s: 3 },
+        { n: "Single Rear Delt Fly (cable)", t: "3 sets · 12–15 reps · 90 sec", s: 3 },
+        { n: "DB Preacher Curl", t: "3 sets · 8–12 reps · 2 min", s: 3 },
+        { n: "DB Hammer Curl", t: "3 sets · 10–12 reps · 2 min", s: 3 },
+        { n: "Overhead Tricep Extension", t: "3 sets · 10–12 reps · 2 min", s: 3 },
+        { n: "Cable Cross Push Down", t: "3 sets · 10–12 reps · 2 min", s: 3 },
+      ]},
+      { name: "Legs B", b: "legs", sub: "Hamstring & Glute focus · Quads · Calves · Core", ex: [
+        { n: "DB RDL", t: "4 sets · 8–10 reps · 2 min", s: 4 },
+        { n: "Leg Press (high & wide feet)", t: "4 sets · 10–12 reps · 2 min", s: 4 },
+        { n: "Leg Standing Curl", t: "4 sets · 12–15 reps · 90 sec — 3 sec negative", s: 4 },
+        { n: "Leg Extension", t: "3 sets · 12–15 reps — dropset last set", s: 3 },
+        { n: "Smith Machine Calf Raise", t: "4 sets · 18–20 reps — 3 sec negative", s: 4 },
+        { n: "Abs Machine + Leg Raises", t: "3 sets · 12 each · superset", s: 3 },
+      ]},
+    ];
+
+    const DAY_MAP = { 6: 0, 0: 1, 1: 2, 2: -1, 3: 3, 4: 4, 5: -1 };
+    const BADGE = {
+      push: { bg: "#FAECE7", color: "#993C1D" },
+      pull: { bg: "#E6F1FB", color: "#185FA5" },
+      legs: { bg: "#EAF3DE", color: "#3B6D11" },
+      cb:   { bg: "#FBEAF0", color: "#993556" },
+      arms: { bg: "#EEEDFE", color: "#534AB7" },
+    };
+    const CARD = { background: "#fff", borderRadius: 12, border: "1px solid #e5e5e5", marginBottom: 10, overflow: "hidden" };
+    const SEC  = { fontSize: 12, fontWeight: 600, color: "#666", textTransform: "uppercase", letterSpacing: "0.05em", margin: "14px 0 7px" };
+
+    function lk(w, d) { return `w${w}d${d}`; }
+
+    function initLog(di) {
+      const log = { ok: false, dt: null, s: {} };
+      PG[di].ex.forEach((e, i) => {
+        log.s[i] = Array.from({ length: e.s }, () => ({ w: "", r: "" }));
+      });
+      return log;
+    }
+
+    function SetInput({ initVal, placeholder, mode, step, onSave }) {
+      return (
+        <input
+          type="number"
+          inputMode={mode}
+          step={step}
+          defaultValue={initVal}
+          placeholder={placeholder}
+          onBlur={e => onSave(e.target.value)}
+          style={{
+            width: "100%", padding: "7px 3px", border: "1px solid #e5e5e5",
+            borderRadius: 8, fontSize: 16, textAlign: "center",
+            background: "#f5f5f5", color: "#1a1a1a",
+            WebkitAppearance: "none", MozAppearance: "textfield"
+          }}
+        />
+      );
+    }
+
+    function DayCard({ w, di, log, prev, onUpdateSet, onToggleDone }) {
+      const day = PG[di];
+      const bdg = BADGE[day.b];
+
+      return (
+        <div>
+          {log.ok && (
+            <div style={{ background: "#E1F5EE", border: "1px solid #1D9E75", borderRadius: 8, padding: "11px 14px", display: "flex", alignItems: "center", gap: 9, marginBottom: 10 }}>
+              <span style={{ fontSize: 19 }}>✅</span>
+              <div style={{ fontSize: 13, color: "#1D9E75", fontWeight: 500 }}>Session logged{log.dt ? " on " + log.dt : ""}! Great work.</div>
+            </div>
+          )}
+          <div style={CARD}>
+            <div style={{ padding: "13px 15px", borderBottom: "1px solid #e5e5e5" }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                <span style={{ fontSize: 15, fontWeight: 600 }}>Day {di + 1} — {day.name}</span>
+                <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 20, fontWeight: 500, background: bdg.bg, color: bdg.color }}>{day.name}</span>
+              </div>
+              <div style={{ fontSize: 12, color: "#666", marginTop: 1 }}>{day.sub} · Week {w}</div>
+            </div>
+            <div style={{ padding: "13px 15px" }}>
+              {day.ex.map((ex, ei) => {
+                const sets = log.s?.[ei] || [];
+                const ps = prev?.s?.[ei] || null;
+                return (
+                  <div key={ei} style={{ marginBottom: 16 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 2 }}>
+                      {ex.n}
+                      {ex.tag && <span style={{ fontSize: 10, padding: "1px 6px", borderRadius: 20, fontWeight: 500, marginLeft: 4, background: "#FAECE7", color: "#993C1D", verticalAlign: "middle" }}>chest</span>}
+                    </div>
+                    <div style={{ fontSize: 11, color: "#999", marginBottom: 7 }}>{ex.t}</div>
+                    <div style={{ display: "grid", gridTemplateColumns: "34px 1fr 1fr 1fr", gap: 5, alignItems: "center" }}>
+                      {["Set", "kg", "Reps", "Last wk"].map(h => (
+                        <div key={h} style={{ fontSize: 11, color: "#999", textAlign: "center", paddingBottom: 3 }}>{h}</div>
+                      ))}
+                      {Array.from({ length: ex.s }, (_, si) => {
+                        const cur = sets[si] || { w: "", r: "" };
+                        const p = ps?.[si] || null;
+                        const vs = p?.w ? `${p.w}×${p.r}` : "—";
+                        return [
+                          <div key={`l${si}`} style={{ fontSize: 12, fontWeight: 500, color: "#666", textAlign: "center" }}>S{si + 1}</div>,
+                          <SetInput key={`${w}-${di}-${ei}-${si}-w`} initVal={cur.w} placeholder={p?.w || "kg"} mode="decimal" step="0.5" onSave={val => onUpdateSet(w, di, ei, si, "w", val)} />,
+                          <SetInput key={`${w}-${di}-${ei}-${si}-r`} initVal={cur.r} placeholder={p?.r || "reps"} mode="numeric" step="1" onSave={val => onUpdateSet(w, di, ei, si, "r", val)} />,
+                          <div key={`p${si}`} style={{ fontSize: 11, textAlign: "center", color: "#999" }}>{vs}</div>
+                        ];
+                      })}
+                    </div>
+                  </div>
+                );
+              })}
+              <button onClick={() => onToggleDone(w, di)} style={{
+                padding: "11px 18px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer",
+                border: log.ok ? "1px solid #e5e5e5" : "none", width: "100%", marginTop: 8,
+                background: log.ok ? "transparent" : "#D85A30", color: log.ok ? "#1a1a1a" : "#fff"
+              }}>
+                {log.ok ? "✓ Done — tap to undo" : "Mark Session Complete ✓"}
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function HistDetail({ w, di, logs, onBack }) {
+      const day = PG[di];
+      const log = logs[lk(w, di)];
+      return (
+        <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+          <button onClick={onBack} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 8, cursor: "pointer", border: "1px solid #e5e5e5", background: "transparent", marginBottom: 11 }}>← Back</button>
+          <div style={CARD}>
+            <div style={{ padding: "13px 15px", borderBottom: "1px solid #e5e5e5" }}>
+              <div style={{ fontSize: 15, fontWeight: 600 }}>Week {w} — {day.name}</div>
+              <div style={{ fontSize: 12, color: "#666" }}>{log?.dt || ""}</div>
+            </div>
+            <div style={{ padding: "13px 15px" }}>
+              {day.ex.map((ex, ei) => {
+                const sets = log?.s?.[ei] || [];
+                return (
+                  <div key={ei} style={{ marginBottom: 11 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>{ex.n}</div>
+                    {sets.map((s, si) => (s.w || s.r) && (
+                      <div key={si} style={{ fontSize: 13, color: "#666", padding: "2px 0" }}>Set {si + 1}: {s.w || "—"} kg × {s.r || "—"} reps</div>
+                    ))}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    function App() {
+      const [week, setWeek] = useState(() => {
+        try { const saved = localStorage.getItem("workout_week"); if (saved) return parseInt(saved) || 1; } catch (e) {}
+        return 1;
+      });
+      const [logs, setLogs] = useState(() => {
+        try { const saved = localStorage.getItem("workout_logs"); if (saved) return JSON.parse(saved); } catch (e) {}
+        return {};
+      });
+
+      useEffect(() => { localStorage.setItem("workout_week", week.toString()); }, [week]);
+      useEffect(() => { localStorage.setItem("workout_logs", JSON.stringify(logs)); }, [logs]);
+      const [tab, setTab] = useState("today");
+      const [view, setView] = useState(null);
+      const [toast, setToast] = useState("");
+      const [openCards, setOpenCards] = useState({});
+
+      const todayDi = DAY_MAP[new Date().getDay()];
+      const done = Array.from({ length: 6 }, (_, i) => logs[lk(week, i)]?.ok).filter(Boolean).length;
+      const pct = Math.round(done / 6 * 100);
+
+      function getLog(w, d) { return logs[lk(w, d)] || initLog(d); }
+      function getPrev(w, d) { return w > 1 ? (logs[lk(w - 1, d)] || null) : null; }
+
+      function showToast(msg) { setToast(msg); setTimeout(() => setToast(""), 2500); }
+
+      function updateSet(w, d, ei, si, field, val) {
+        const k = lk(w, d);
+        setLogs(prev => {
+          const log = prev[k] ? JSON.parse(JSON.stringify(prev[k])) : initLog(d);
+          if (!log.s[ei]) log.s[ei] = [];
+          if (!log.s[ei][si]) log.s[ei][si] = { w: "", r: "" };
+          log.s[ei][si][field] = val;
+          return { ...prev, [k]: log };
+        });
+      }
+
+      function toggleDone(w, d) {
+        const k = lk(w, d);
+        setLogs(prev => {
+          const log = prev[k] ? JSON.parse(JSON.stringify(prev[k])) : initLog(d);
+          log.ok = !log.ok;
+          if (log.ok) { log.dt = new Date().toLocaleDateString("en-US", { month: "short", day: "numeric" }); showToast("Session logged! 💪"); }
+          return { ...prev, [k]: log };
+        });
+      }
+
+      function toggleCard(id) { setOpenCards(prev => ({ ...prev, [id]: !prev[id] })); }
+
+      const tabs = ["today", "prog", "prg", "hist"];
+      const tabLabels = ["Today", "Program", "Progress", "History"];
+      const dateStr = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
+
+      function renderContent() {
+        if (view?.type === "day") return (
+          <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+            <button onClick={() => setView(null)} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 8, cursor: "pointer", border: "1px solid #e5e5e5", background: "transparent", marginBottom: 11 }}>← Back</button>
+            <DayCard w={week} di={view.di} log={getLog(week, view.di)} prev={getPrev(week, view.di)} onUpdateSet={updateSet} onToggleDone={toggleDone} />
+          </div>
+        );
+        if (view?.type === "hist") return <HistDetail w={view.w} di={view.di} logs={logs} onBack={() => setView(null)} />;
+
+        if (tab === "today") return (
+          <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+            <div style={CARD}>
+              <div style={{ padding: "13px 15px" }}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 7 }}>
+                  <div>
+                    <div style={{ fontSize: 15, fontWeight: 600 }}>Week {week}</div>
+                    <div style={{ fontSize: 12, color: "#999" }}>{done}/6 sessions done</div>
+                  </div>
+                  <div style={{ fontSize: 26, fontWeight: 700, color: "#D85A30" }}>{pct}%</div>
+                </div>
+                <div style={{ background: "#e5e5e5", borderRadius: 99, height: 5 }}>
+                  <div style={{ background: "#D85A30", borderRadius: 99, height: 5, width: `${pct}%`, transition: "width .3s" }} />
+                </div>
+              </div>
+            </div>
+            {todayDi === -1 ? (
+              <div style={{ ...CARD, textAlign: "center", padding: "28px 16px" }}>
+                <div style={{ fontSize: 38 }}>😴</div>
+                <div style={{ fontSize: 16, fontWeight: 600, marginTop: 9 }}>Rest Day</div>
+                <div style={{ fontSize: 13, color: "#999", marginTop: 5 }}>Recovery is part of the program.</div>
+              </div>
+            ) : (
+              <>
+                <div style={SEC}>Today's Session</div>
+                <DayCard w={week} di={todayDi} log={getLog(week, todayDi)} prev={getPrev(week, todayDi)} onUpdateSet={updateSet} onToggleDone={toggleDone} />
+              </>
+            )}
+            <div style={{ ...SEC, marginTop: 18 }}>All Days — Week {week}</div>
+            {PG.map((day, i) => {
+              const isDone = logs[lk(week, i)]?.ok;
+              const isToday = i === todayDi;
+              return (
+                <div key={i} onClick={() => setView({ type: "day", di: i })}
+                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between", padding: "11px 14px", background: "#fff", borderRadius: 12, border: `1px solid ${isToday ? "#D85A30" : "#e5e5e5"}`, marginBottom: 7, cursor: "pointer" }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+                    <div style={{ width: 34, height: 34, borderRadius: 99, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 15, background: isDone ? "#E1F5EE" : "#f5f5f5", color: isDone ? "#1D9E75" : "#999" }}>
+                      {isDone ? "✓" : "○"}
+                    </div>
+                    <div>
+                      <div style={{ fontSize: 14, fontWeight: 600 }}>Day {i + 1} — {day.name}{isToday && <span style={{ color: "#D85A30", fontSize: 11, marginLeft: 6 }}>TODAY</span>}</div>
+                      <div style={{ fontSize: 12, color: "#999" }}>{day.sub}</div>
+                    </div>
+                  </div>
+                  <div style={{ color: "#999", fontSize: 20 }}>›</div>
+                </div>
+              );
+            })}
+          </div>
+        );
+
+        if (tab === "prog") return (
+          <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+            <div style={SEC}>Program overview</div>
+            {PG.map((day, i) => {
+              const id = `pc${i}`; const bdg = BADGE[day.b];
+              return (
+                <div key={i} style={CARD}>
+                  <div style={{ padding: "13px 15px", borderBottom: "1px solid #e5e5e5", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }} onClick={() => toggleCard(id)}>
+                    <div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                        <span style={{ fontSize: 15, fontWeight: 600 }}>Day {i + 1} — {day.name}</span>
+                        <span style={{ fontSize: 11, padding: "2px 8px", borderRadius: 20, fontWeight: 500, background: bdg.bg, color: bdg.color }}>{day.name}</span>
+                      </div>
+                      <div style={{ fontSize: 12, color: "#666", marginTop: 1 }}>{day.sub}</div>
+                    </div>
+                    <div style={{ color: "#999", fontSize: 20, transform: openCards[id] ? "rotate(90deg)" : "none", transition: "transform .2s" }}>›</div>
+                  </div>
+                  {openCards[id] && (
+                    <div style={{ padding: "13px 15px" }}>
+                      {day.ex.map((ex, j) => (
+                        <div key={j} style={{ padding: "7px 0", borderBottom: "1px solid #e5e5e5" }}>
+                          <div style={{ fontSize: 14, fontWeight: 500 }}>{ex.n}</div>
+                          <div style={{ fontSize: 12, color: "#999", marginTop: 1 }}>{ex.t}</div>
+                        </div>
+                      ))}
+                      <button onClick={() => { setView({ type: "day", di: i }); setTab("today"); }}
+                        style={{ padding: "11px 18px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", border: "none", width: "100%", marginTop: 10, background: "#D85A30", color: "#fff" }}>
+                        Log This Day →
+                      </button>
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        );
+
+        if (tab === "prg") return (
+          <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+            <div style={SEC}>Week-over-week progress</div>
+            {PG.map((day, di) => {
+              const id = `pr${di}`;
+              return (
+                <div key={di} style={{ ...CARD, marginBottom: 10 }}>
+                  <div style={{ padding: "13px 15px", borderBottom: "1px solid #e5e5e5", display: "flex", alignItems: "center", justifyContent: "space-between", cursor: "pointer" }} onClick={() => toggleCard(id)}>
+                    <div>
+                      <div style={{ fontSize: 15, fontWeight: 600 }}>{day.name}</div>
+                      <div style={{ fontSize: 12, color: "#666" }}>{day.sub}</div>
+                    </div>
+                    <div style={{ color: "#999", fontSize: 20, transform: openCards[id] ? "rotate(90deg)" : "none", transition: "transform .2s" }}>›</div>
+                  </div>
+                  {openCards[id] && (
+                    <div style={{ padding: "13px 15px" }}>
+                      {day.ex.map((ex, ei) => {
+                        let wd = [];
+                        for (let wk = 1; wk <= week; wk++) {
+                          const log = logs[lk(wk, di)];
+                          if (log?.s?.[ei]) {
+                            let bw = 0, br = 0;
+                            log.s[ei].forEach(s => { if (parseFloat(s.w) > bw) { bw = parseFloat(s.w); br = parseFloat(s.r); } });
+                            if (bw > 0) wd.push({ wk, w: bw, r: br });
+                          }
+                        }
+                        let chg;
+                        if (wd.length >= 2) { const df = wd[wd.length-1].w - wd[0].w; chg = df > 0 ? <span style={{color:"#1D9E75",fontWeight:600}}>+{df}kg ↑</span> : df < 0 ? <span style={{color:"#D85A30"}}>{df}kg ↓</span> : <span style={{color:"#999"}}>Same weight</span>; }
+                        else if (wd.length === 1) chg = <span style={{color:"#999"}}>W{wd[0].wk}: {wd[0].w}kg×{wd[0].r}</span>;
+                        else chg = <span style={{color:"#999"}}>No data yet</span>;
+                        const mx = wd.length ? Math.max(...wd.map(d => d.w)) : 1;
+                        return (
+                          <div key={ei} style={{ padding: "7px 0", borderBottom: "1px solid #e5e5e5" }}>
+                            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: 3 }}>
+                              <div style={{ fontSize: 13, fontWeight: 500 }}>{ex.n}</div>
+                              <div style={{ fontSize: 12 }}>{chg}</div>
+                            </div>
+                            {wd.length > 0 && (
+                              <>
+                                <div style={{ display: "flex", gap: 3, marginTop: 5, alignItems: "flex-end", height: 26 }}>
+                                  {wd.map(d => <div key={d.wk} style={{ flex: 1, maxWidth: 18, height: Math.max(4,Math.round((d.w/mx)*24)), background: "#D85A30", borderRadius: "2px 2px 0 0", opacity: 0.8 }} />)}
+                                </div>
+                                <div style={{ display: "flex", gap: 3 }}>
+                                  {wd.map(d => <div key={d.wk} style={{ flex: 1, maxWidth: 18, fontSize: 9, color: "#999", textAlign: "center" }}>W{d.wk}</div>)}
+                                </div>
+                              </>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        );
+
+        if (tab === "hist") {
+          let items = [];
+          for (let w = week; w >= 1; w--) for (let d = 0; d < 6; d++) { const log = logs[lk(w,d)]; if (log?.ok) items.push({w,d,log}); }
+          return (
+            <div style={{ padding: "14px", maxWidth: 580, margin: "0 auto" }}>
+              <div style={SEC}>Completed sessions</div>
+              {items.length === 0 ? (
+                <div style={{ textAlign: "center", padding: "36px 16px", color: "#999" }}>
+                  <div style={{ fontSize: 36 }}>📋</div>
+                  <div style={{ fontSize: 14, marginTop: 10 }}>No sessions logged yet.</div>
+                </div>
+              ) : items.map(({ w, d, log }) => (
+                <div key={`${w}-${d}`} style={{ ...CARD, marginBottom: 8 }}>
+                  <div style={{ padding: "13px 15px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      <div style={{ width: 34, height: 34, borderRadius: 99, background: "#E1F5EE", display: "flex", alignItems: "center", justifyContent: "center", color: "#1D9E75", fontSize: 15 }}>✓</div>
+                      <div>
+                        <div style={{ fontSize: 14, fontWeight: 600 }}>Week {w} · {PG[d].name}</div>
+                        <div style={{ fontSize: 12, color: "#999" }}>{log.dt || ""} · {PG[d].ex.length} exercises</div>
+                      </div>
+                    </div>
+                    <button onClick={() => setView({ type: "hist", w, di: d })} style={{ padding: "5px 12px", fontSize: 12, borderRadius: 8, cursor: "pointer", border: "1px solid #e5e5e5", background: "transparent", color: "#1a1a1a" }}>View</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          );
+        }
+      }
+
+      return (
+        <div style={{ minHeight: "100vh", background: "#f5f5f5", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif", color: "#1a1a1a" }}>
+          <div style={{ background: "#1a1a1a", color: "#fff", padding: "14px 16px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div>
+              <div style={{ fontSize: 17, fontWeight: 700 }}>💪 Zeyad's Tracker</div>
+              <div style={{ fontSize: 11, color: "#aaa", marginTop: 2 }}>{dateStr}</div>
+            </div>
+            <button onClick={() => { const w = prompt(`Current: Week ${week}\nEnter week number (1-20):`); const n = parseInt(w); if (n && n >= 1 && n <= 20) { setWeek(n); showToast(`Switched to Week ${n}`); } }}
+              style={{ background: "#D85A30", color: "#fff", padding: "5px 14px", borderRadius: 20, fontSize: 13, fontWeight: 600, cursor: "pointer", border: "none" }}>
+              Week {week}
+            </button>
+          </div>
+          <div style={{ display: "flex", background: "#fff", borderBottom: "1px solid #e5e5e5", overflowX: "auto" }}>
+            {tabs.map((t, i) => (
+              <button key={t} onClick={() => { setTab(t); setView(null); }} style={{ padding: "11px 14px", fontSize: 13, fontWeight: 500, border: "none", background: "none", cursor: "pointer", whiteSpace: "nowrap", flexShrink: 0, color: tab === t && !view ? "#D85A30" : "#666", borderBottom: tab === t && !view ? "2px solid #D85A30" : "2px solid transparent" }}>
+                {tabLabels[i]}
+              </button>
+            ))}
+          </div>
+          {renderContent()}
+          {toast && (
+            <div style={{ position: "fixed", bottom: 20, left: "50%", transform: "translateX(-50%)", background: "#1a1a1a", color: "#fff", padding: "9px 18px", borderRadius: 99, fontSize: 13, fontWeight: 500, zIndex: 999, whiteSpace: "nowrap" }}>
+              {toast}
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
